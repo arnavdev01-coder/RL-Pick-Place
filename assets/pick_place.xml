@@ -1,0 +1,67 @@
+<mujoco model="so101 pick place cell">
+  <include file="so101/so101.xml"/>
+  <compiler meshdir="so101/assets"/>
+
+  <visual>
+    <headlight diffuse="0.6 0.6 0.6" ambient="0.3 0.3 0.3" specular="0 0 0"/>
+    <rgba haze="0.15 0.25 0.35 1"/>
+    <global azimuth="150" elevation="-30"/>
+  </visual>
+  <statistic center="0.2 0 0.05" extent="0.9"/>
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
+    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
+      markrgb="0.8 0.8 0.8" width="300" height="300"/>
+    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+  </asset>
+
+  <default>
+    <default class="cube">
+      <geom type="box" size="0.02 0.02 0.02" mass="0.05" condim="3" friction="1 0.03 0.003"
+            solref="0.01 1" rgba="0.9 0.3 0.2 1"/>
+    </default>
+  </default>
+
+  <worldbody>
+    <light pos="0 0 3.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" pos="0 0 0" type="plane" material="groundplane"/>
+
+    <!-- Conveyor belt: runs along y. Top surface at z = 0.02, centre line x = 0.25. -->
+    <body name="belt" pos="0.25 0 0.01">
+      <geom name="belt_surface" type="box" size="0.06 0.55 0.01" rgba="0.22 0.22 0.25 1"
+            friction="1 0.005 0.0001"/>
+    </body>
+    <!-- Pickup zone marker (visual only), where the belt stops: (0.25, 0) -->
+    <geom name="pickup_zone" type="box" size="0.045 0.045 0.0005" pos="0.25 0 0.0205"
+          rgba="0.2 0.9 0.3 0.5" contype="0" conaffinity="0"/>
+
+    <!-- Container: 14 x 14 cm inside, low 1.5 cm guide walls, on a 2 cm platform.
+         Floor top at z = 0.02. Centre (0.05, -0.20).
+         4 columns (cells) with 6 cm pitch, 2 cubes stacked in each = 2 x 2 x 2. -->
+    <body name="container" pos="0.05 -0.20 0">
+      <geom name="c_floor"       type="box" size="0.08 0.08 0.01"  pos="0 0 0.01"
+            rgba="0.3 0.6 0.8 1" friction="1 0.005 0.0001"/>
+      <!-- low guide walls (top at z = 0.035), 14 x 14 cm inside -->
+      <geom name="c_wall_left"   type="box" size="0.005 0.08 0.0075" pos="-0.075 0 0.0275" rgba="0.3 0.6 0.8 0.7"/>
+      <geom name="c_wall_right"  type="box" size="0.005 0.08 0.0075" pos="0.075 0 0.0275"  rgba="0.3 0.6 0.8 0.7"/>
+      <geom name="c_wall_front"  type="box" size="0.08 0.005 0.0075" pos="0 -0.075 0.0275" rgba="0.3 0.6 0.8 0.7"/>
+      <geom name="c_wall_back"   type="box" size="0.08 0.005 0.0075" pos="0 0.075 0.0275"  rgba="0.3 0.6 0.8 0.7"/>
+      <!-- cell centres (layer 1 height; layer 2 is +0.04 higher) -->
+      <site name="cell_0" pos="-0.03 -0.03 0.04" size="0.003" group="3"/>
+      <site name="cell_1" pos=" 0.03 -0.03 0.04" size="0.003" group="3"/>
+      <site name="cell_2" pos="-0.03  0.03 0.04" size="0.003" group="3"/>
+      <site name="cell_3" pos=" 0.03  0.03 0.04" size="0.003" group="3"/>
+    </body>
+
+    <!-- 8 cubes (4 x 4 x 4 cm), parked on the floor at the side until they are put on the belt -->
+    <body name="cube_0" pos="0.9 -0.35 0.02"><freejoint name="cube_0_joint"/><geom name="cube_0_geom" class="cube"/></body>
+    <body name="cube_1" pos="0.9 -0.25 0.02"><freejoint name="cube_1_joint"/><geom name="cube_1_geom" class="cube"/></body>
+    <body name="cube_2" pos="0.9 -0.15 0.02"><freejoint name="cube_2_joint"/><geom name="cube_2_geom" class="cube"/></body>
+    <body name="cube_3" pos="0.9 -0.05 0.02"><freejoint name="cube_3_joint"/><geom name="cube_3_geom" class="cube"/></body>
+    <body name="cube_4" pos="0.9  0.05 0.02"><freejoint name="cube_4_joint"/><geom name="cube_4_geom" class="cube"/></body>
+    <body name="cube_5" pos="0.9  0.15 0.02"><freejoint name="cube_5_joint"/><geom name="cube_5_geom" class="cube"/></body>
+    <body name="cube_6" pos="0.9  0.25 0.02"><freejoint name="cube_6_joint"/><geom name="cube_6_geom" class="cube"/></body>
+    <body name="cube_7" pos="0.9  0.35 0.02"><freejoint name="cube_7_joint"/><geom name="cube_7_geom" class="cube"/></body>
+  </worldbody>
+</mujoco>
